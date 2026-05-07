@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>KAI IT Support · Database Masalah Komputer</title>
+    <!-- TailwindCSS + Font Awesome 6 (modern icons) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Custom config for smoother shadows, transitions -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    animation: {
+                        'fade-in': 'fadeIn 0.2s ease-out',
+                        'slide-up': 'slideUp 0.25s ease-out',
+                    },
+                    keyframes: {
+                        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+                        slideUp: { '0%': { transform: 'translateY(8px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* smooth scroll & subtle transitions */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #f1f5f9;
+        }
+
+        .card-hover {
+            transition: all 0.2s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        .toast-notif {
+            animation: slideUp 0.2s ease-out forwards;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ef4444;
+        }
+    </style>
+</head>
+
+<body class="font-sans antialiased">
+
+    <!-- MODERN TOP NAVIGATION (Replaces sidebar - clean & responsive) -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between py-3">
+                <div class="flex items-center space-x-3">
+                    <div class="h-9 w-9 rounded-xl bg-red-600 flex items-center justify-center shadow-md">
+                        <i class="fas fa-train text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-gray-800 tracking-tight">KAI <span class="text-red-600">IT
+                                Support</span></h1>
+                        <p class="text-xs text-gray-500 -mt-0.5">Sistem Database Masalah Komputer</p>
+                    </div>
+                </div>
+                <nav class="flex flex-wrap gap-1 mt-2 sm:mt-0">
+                    <a href="#dashboard"
+                        class="nav-link px-4 py-2 rounded-full text-sm font-medium text-gray-600 hover:bg-red-50 hover:text-red-700 transition-all"><i
+                            class="fas fa-chart-pie mr-1.5 text-xs"></i>Dashboard</a>
+                    <a href="#input"
+                        class="nav-link px-4 py-2 rounded-full text-sm font-medium text-gray-600 hover:bg-red-50 hover:text-red-700 transition-all"><i
+                            class="fas fa-plus-circle mr-1.5 text-xs"></i>Input</a>
+                    <a href="#data"
+                        class="nav-link px-4 py-2 rounded-full text-sm font-medium text-gray-600 hover:bg-red-50 hover:text-red-700 transition-all"><i
+                            class="fas fa-table-list mr-1.5 text-xs"></i>Data Masalah</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+        <!-- DASHBOARD SECTION (modern metric cards) -->
+        <section id="dashboard" class="scroll-mt-20">
+            <div class="flex items-center justify-between mb-5">
+                <h2 class="text-2xl font-bold text-gray-800 tracking-tight flex items-center gap-2"><i
+                        class="fas fa-chart-line text-red-500 text-xl"></i> Ringkasan</h2>
+                <span class="text-xs text-gray-400 bg-gray-100 px-3 py-1 rounded-full"><i class="far fa-clock mr-1"></i>
+                    realtime</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div class="bg-white rounded-2xl shadow-md border border-gray-100 p-5 card-hover transition-all">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm font-medium">TOTAL MASALAH</p>
+                            <p id="total" class="text-4xl font-extrabold text-gray-800 mt-1">0</p>
+                        </div>
+                        <div class="h-11 w-11 rounded-2xl bg-red-100 flex items-center justify-center text-red-600"><i
+                                class="fas fa-database text-xl"></i></div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-md border border-gray-100 p-5 card-hover">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-amber-600 text-sm font-medium"><i
+                                    class="fas fa-circle mr-1 text-amber-500 text-[10px]"></i> OPEN</p>
+                            <p id="open" class="text-4xl font-extrabold text-amber-600 mt-1">0</p>
+                        </div>
+                        <div class="h-11 w-11 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-500">
+                            <i class="fas fa-exclamation-triangle text-xl"></i></div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-md border border-gray-100 p-5 card-hover">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-emerald-600 text-sm font-medium"><i
+                                    class="fas fa-check-circle mr-1 text-emerald-500"></i> RESOLVED</p>
+                            <p id="resolved" class="text-4xl font-extrabold text-emerald-600 mt-1">0</p>
+                        </div>
+                        <div
+                            class="h-11 w-11 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-500">
+                            <i class="fas fa-circle-check text-xl"></i></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- INPUT MASALAH (modern card + edit mode indicator) -->
+        <section id="input" class="scroll-mt-20">
+            <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden transition-all">
+                <div
+                    class="bg-gradient-to-r from-gray-50 to-white px-6 py-4 border-b border-gray-100 flex justify-between items-center flex-wrap gap-2">
+                    <div class="flex items-center gap-2"><i class="fas fa-pen-alt text-red-500 text-lg"></i>
+                        <h2 class="text-xl font-bold text-gray-800">Form Masalah</h2>
+                    </div>
+                    <div id="editBadge"
+                        class="hidden bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-xs font-semibold shadow-sm">
+                        <i class="fas fa-pen-fancy mr-1"></i> Mode Edit</div>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div><label class="block text-xs font-semibold text-gray-500 mb-1"><i
+                                    class="far fa-calendar-alt mr-1"></i>Tanggal</label><input type="date" id="tanggal"
+                                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-red-300 focus:border-red-400 transition outline-none">
+                        </div>
+                        <div><label class="block text-xs font-semibold text-gray-500 mb-1"><i
+                                    class="fas fa-hashtag mr-1"></i>ID Masalah</label><input type="text" id="idMasalah"
+                                placeholder="KAI-001"
+                                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-red-300 transition">
+                        </div>
+                        <div><label class="block text-xs font-semibold text-gray-500 mb-1"><i
+                                    class="fas fa-desktop mr-1"></i>ID Komputer</label><input type="text" id="komputer"
+                                placeholder="PC-IT-12"
+                                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-red-300 transition">
+                        </div>
+                        <div><label class="block text-xs font-semibold text-gray-500 mb-1"><i
+                                    class="fas fa-bug mr-1"></i>Jenis Masalah</label><input type="text" id="jenis"
+                                placeholder="Hardware / Jaringan"
+                                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-red-300 transition">
+                        </div>
+                        <div><label class="block text-xs font-semibold text-gray-500 mb-1"><i
+                                    class="fas fa-file-alt mr-1"></i>Deskripsi</label><input type="text" id="deskripsi"
+                                placeholder="Detail masalah ..."
+                                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-red-300 transition">
+                        </div>
+                        <div><label class="block text-xs font-semibold text-gray-500 mb-1"><i
+                                    class="fas fa-microscope mr-1"></i>Penyebab</label><input type="text" id="penyebab"
+                                placeholder="Root cause"
+                                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-red-300 transition">
+                        </div>
+                        <div><label class="block text-xs font-semibold text-gray-500 mb-1"><i
+                                    class="fas fa-wrench mr-1"></i>Solusi</label><input type="text" id="solusi"
+                                placeholder="Tindakan perbaikan"
+                                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-red-300 transition">
+                        </div>
+                        <div><label class="block text-xs font-semibold text-gray-500 mb-1"><i
+                                    class="fas fa-flag-checkered mr-1"></i>Status</label><select id="status"
+                                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 bg-white focus:ring-2 focus:ring-red-300">
+                                <option value="">Pilih Status</option>
+                                <option value="Open">Open</option>
+                                <option value="Resolved">Resolved</option>
+                            </select></div>
+                    </div>
+                    <div class="flex flex-wrap gap-3 mt-6">
+                        <button id="btnSubmit" onclick="submitData()"
+                            class="bg-red-600 hover:bg-red-700 text-white px-6 py-2.5 rounded-xl font-semibold shadow-md transition-all flex items-center gap-2"><i
+                                class="fas fa-save"></i> Simpan Data</button>
+                        <button id="btnCancelEdit" onclick="cancelEditMode()"
+                            class="hidden bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2.5 rounded-xl font-medium transition-all items-center gap-2"><i
+                                class="fas fa-times"></i> Batal Edit</button>
+                        <button type="button" onclick="resetFormFields()"
+                            class="border border-gray-300 hover:bg-gray-50 text-gray-600 px-6 py-2.5 rounded-xl transition-all flex items-center gap-2"><i
+                                class="fas fa-undo-alt"></i> Reset</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DATA MASALAH (modern table with filters, action icons) -->
+        <section id="data" class="scroll-mt-20">
+            <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+                <div
+                    class="px-6 py-5 border-b border-gray-100 bg-white flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-2"><i class="fas fa-database text-red-500"></i>
+                        <h2 class="text-xl font-bold text-gray-800">Daftar Masalah</h2><span id="recordCountBadge"
+                            class="bg-gray-100 text-gray-600 text-xs px-2.5 py-1 rounded-full">0 data</span>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <div class="relative"><i
+                                class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i><input
+                                type="text" id="searchInput" placeholder="Cari semua kolom ..."
+                                class="pl-9 pr-4 py-2 border border-gray-200 rounded-xl w-64 focus:ring-2 focus:ring-red-300 text-sm">
+                        </div>
+                        <select id="statusFilter"
+                            class="border border-gray-200 rounded-xl px-4 py-2 text-sm bg-white focus:ring-red-300">
+                            <option value="all">Semua Status</option>
+                            <option value="Open">Open</option>
+                            <option value="Resolved">Resolved</option>
+                        </select>
+                        <button onclick="resetFilters()"
+                            class="text-sm bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-xl transition-all"><i
+                                class="fas fa-filter-circle-xmark mr-1"></i> Reset Filter</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm">
+                        <thead class="bg-gray-50 border-b border-gray-200">
+                            <tr class="text-gray-600 text-xs font-semibold uppercase tracking-wider">
+                                <th class="px-5 py-3 text-left">Tanggal</th>
+                                <th class="px-5 py-3 text-left">ID Masalah</th>
+                                <th class="px-5 py-3 text-left">ID Komputer</th>
+                                <th class="px-5 py-3 text-left">Jenis</th>
+                                <th class="px-5 py-3 text-left">Deskripsi</th>
+                                <th class="px-5 py-3 text-left">Penyebab</th>
+                                <th class="px-5 py-3 text-left">Solusi</th>
+                                <th class="px-5 py-3 text-left">Status</th>
+                                <th class="px-5 py-3 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelData" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+                <div id="emptyRow" class="hidden text-center py-10 text-gray-400"><i
+                        class="fas fa-inbox text-3xl mb-2 block"></i> Tidak ada data ditemukan</div>
+            </div>
+        </section>
+    </main>
+
+    <!-- TOAST NOTIFICATION (modern) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <script>
+        // ------------------- DATA MODEL -------------------
+        let dataMasalah = [];           // each object: { uid, tanggal, id, komputer, jenis, deskripsi, penyebab, solusi, status }
+        let editingUid = null;         // jika sedang edit, simpan uid record
+        let currentFilterText = "";
+        let currentStatusFilter = "all";
+
+        // helper: generate unique id
+        function generateUid() { return Date.now() + '-' + Math.random().toString(36).substr(2, 8); }
+
+        // localStorage
+        function saveToLocalStorage() { localStorage.setItem("kai_support_db", JSON.stringify(dataMasalah)); }
+        function loadFromLocalStorage() {
+            const stored = localStorage.getItem("kai_support_db");
+            if (stored) {
+                dataMasalah = JSON.parse(stored);
+                // ensure every item has uid (migrasi)
+                dataMasalah.forEach(item => { if (!item.uid) item.uid = generateUid(); });
+            } else {
+                // dummy data modern untuk demo
+                dataMasalah = [
+                    { uid: generateUid(), tanggal: "2025-04-10", id: "KAI-101", komputer: "PC-AG01", jenis: "Jaringan", deskripsi: "Tidak bisa akses server internal", penyebab: "Kabel LAN longgar", solusi: "Ganti kabel LAN", status: "Resolved" },
+                    { uid: generateUid(), tanggal: "2025-04-12", id: "KAI-102", komputer: "PC-ST05", jenis: "Software", deskripsi: "Aplikasi ticketing crash", penyebab: "Memory leak", solusi: "Update patch & restart", status: "Open" },
+                    { uid: generateUid(), tanggal: "2025-04-14", id: "KAI-103", komputer: "PC-KAI22", jenis: "Hardware", deskripsi: "Monitor menyala hitam", penyebab: "Kabel VGA rusak", solusi: "Penggantian kabel HDMI", status: "Open" }
+                ];
+            }
+            updateDashboardAndRender();
+        }
+
+        // dashboard counts (berdasarkan seluruh data)
+        function updateDashboardCounters() {
+            document.getElementById("total").innerText = dataMasalah.length;
+            const openCount = dataMasalah.filter(d => d.status === "Open").length;
+            const resolvedCount = dataMasalah.filter(d => d.status === "Resolved").length;
+            document.getElementById("open").innerText = openCount;
+            document.getElementById("resolved").innerText = resolvedCount;
+        }
+
+        // filter logic (text + status)
+        function getFilteredData() {
+            let filtered = [...dataMasalah];
+            if (currentFilterText.trim() !== "") {
+                const lowerKeyword = currentFilterText.toLowerCase();
+                filtered = filtered.filter(item =>
+                    item.tanggal.toLowerCase().includes(lowerKeyword) ||
+                    item.id.toLowerCase().includes(lowerKeyword) ||
+                    item.komputer.toLowerCase().includes(lowerKeyword) ||
+                    item.jenis.toLowerCase().includes(lowerKeyword) ||
+                    item.deskripsi.toLowerCase().includes(lowerKeyword) ||
+                    item.penyebab.toLowerCase().includes(lowerKeyword) ||
+                    item.solusi.toLowerCase().includes(lowerKeyword) ||
+                    item.status.toLowerCase().includes(lowerKeyword)
+                );
+            }
+            if (currentStatusFilter !== "all") {
+                filtered = filtered.filter(item => item.status === currentStatusFilter);
+            }
+            return filtered;
+        }
+
+        // render tabel berdasarkan filter
+        function renderTable() {
+            const tbody = document.getElementById("tabelData");
+            const emptyDiv = document.getElementById("emptyRow");
+            const filtered = getFilteredData();
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center py-10 text-gray-400"><i class="fas fa-database text-2xl mb-2 block"></i> Tidak ada masalah sesuai filter</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = "";
+            filtered.forEach(item => {
+                const statusBadgeClass = item.status === "Resolved" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700";
+                const statusIcon = item.status === "Resolved" ? '<i class="fas fa-check-circle mr-1"></i>' : '<i class="fas fa-circle-exclamation mr-1"></i>';
+                const row = document.createElement("tr");
+                row.className = "hover:bg-gray-50 transition-all group";
+                row.innerHTML = `
+        <td class="px-5 py-3 font-mono text-xs">${item.tanggal}</td>
+        <td class="px-5 py-3 font-semibold text-gray-800">${escapeHtml(item.id)}</td>
+        <td class="px-5 py-3 text-gray-700">${escapeHtml(item.komputer)}</td>
+        <td class="px-5 py-3"><span class="bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full text-xs">${escapeHtml(item.jenis)}</span></td>
+        <td class="px-5 py-3 max-w-xs truncate" title="${escapeHtml(item.deskripsi)}">${escapeHtml(item.deskripsi.substring(0, 35))}${item.deskripsi.length > 35 ? '…' : ''}</td>
+        <td class="px-5 py-3 max-w-xs truncate">${escapeHtml(item.penyebab.substring(0, 30))}</td>
+        <td class="px-5 py-3 max-w-xs truncate">${escapeHtml(item.solusi.substring(0, 30))}</td>
+        <td class="px-5 py-3">
+          <select data-uid="${item.uid}" class="status-select border-0 bg-transparent font-semibold text-sm focus:ring-1 focus:ring-red-300 rounded-lg ${item.status === 'Resolved' ? 'text-emerald-700' : 'text-amber-700'}">
+            <option value="Open" ${item.status === "Open" ? "selected" : ""}>📌 Open</option>
+            <option value="Resolved" ${item.status === "Resolved" ? "selected" : ""}>✅ Resolved</option>
+          </select>
+        </td>
+        <td class="px-5 py-3 text-center">
+          <div class="flex justify-center gap-1.5">
+            <button onclick="editRecordByUid('${item.uid}')" class="text-blue-500 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 p-1.5 rounded-lg transition" title="Edit"><i class="fas fa-pen-alt text-sm"></i></button>
+            <button onclick="deleteRecordByUid('${item.uid}')" class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-1.5 rounded-lg transition" title="Hapus"><i class="fas fa-trash-alt text-sm"></i></button>
+          </div>
+        </td>
+      `;
+                tbody.appendChild(row);
+            });
+            // attach event listener untuk dropdown status (event delegation)
+            document.querySelectorAll(".status-select").forEach(select => {
+                select.removeEventListener("change", handleStatusChange);
+                select.addEventListener("change", handleStatusChange);
+            });
+            document.getElementById("recordCountBadge").innerText = `${filtered.length} / ${dataMasalah.length}`;
+        }
+
+        function handleStatusChange(e) {
+            const newStatus = e.target.value;
+            const uid = e.target.getAttribute("data-uid");
+            const record = dataMasalah.find(r => r.uid === uid);
+            if (record && record.status !== newStatus) {
+                record.status = newStatus;
+                saveToLocalStorage();
+                updateDashboardAndRender();
+                showToast(`Status diubah menjadi ${newStatus}`, "info");
+            }
+        }
+
+        // helper escape html
+        function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, function (m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }
+
+        // update dashboard + render + filter persist
+        function updateDashboardAndRender() {
+            updateDashboardCounters();
+            renderTable();
+            // juga update badge input mode jika perlu
+        }
+
+        // Submits (Tambah / Update)
+        function submitData() {
+            const tanggal = document.getElementById("tanggal").value.trim();
+            const idMasalah = document.getElementById("idMasalah").value.trim();
+            const komputer = document.getElementById("komputer").value.trim();
+            const jenis = document.getElementById("jenis").value.trim();
+            const deskripsi = document.getElementById("deskripsi").value.trim();
+            const penyebab = document.getElementById("penyebab").value.trim();
+            const solusi = document.getElementById("solusi").value.trim();
+            const status = document.getElementById("status").value;
+            if (!tanggal || !idMasalah || !komputer || !jenis || !deskripsi || !penyebab || !solusi || !status) {
+                showToast("Semua kolom wajib diisi!", "error");
+                return;
+            }
+
+            if (editingUid !== null) {
+                // mode update
+                const index = dataMasalah.findIndex(d => d.uid === editingUid);
+                if (index !== -1) {
+                    dataMasalah[index] = { ...dataMasalah[index], tanggal, id: idMasalah, komputer, jenis, deskripsi, penyebab, solusi, status };
+                    saveToLocalStorage();
+                    showToast(`Masalah ${idMasalah} berhasil diperbarui`, "success");
+                    cancelEditMode();
+                } else { cancelEditMode(); showToast("Gagal update", "error"); }
+            } else {
+                // mode tambah
+                const newRecord = { uid: generateUid(), tanggal, id: idMasalah, komputer, jenis, deskripsi, penyebab, solusi, status };
+                dataMasalah.push(newRecord);
+                saveToLocalStorage();
+                showToast(`Masalah ${idMasalah} ditambahkan`, "success");
+                resetFormFields();
+            }
+            updateDashboardAndRender();
+        }
+
+        // Edit record by uid: populate form dan set editingUid
+        function editRecordByUid(uid) {
+            const record = dataMasalah.find(r => r.uid === uid);
+            if (!record) return;
+            editingUid = uid;
+            document.getElementById("tanggal").value = record.tanggal;
+            document.getElementById("idMasalah").value = record.id;
+            document.getElementById("komputer").value = record.komputer;
+            document.getElementById("jenis").value = record.jenis;
+            document.getElementById("deskripsi").value = record.deskripsi;
+            document.getElementById("penyebab").value = record.penyebab;
+            document.getElementById("solusi").value = record.solusi;
+            document.getElementById("status").value = record.status;
+            // ubah UI tombol
+            const submitBtn = document.getElementById("btnSubmit");
+            submitBtn.innerHTML = '<i class="fas fa-pen-fancy"></i> Update Data';
+            submitBtn.classList.remove("bg-red-600", "hover:bg-red-700");
+            submitBtn.classList.add("bg-amber-600", "hover:bg-amber-700");
+            document.getElementById("editBadge").classList.remove("hidden");
+            document.getElementById("btnCancelEdit").classList.remove("hidden");
+            // scroll ke form
+            document.getElementById("input").scrollIntoView({ behavior: "smooth" });
+            showToast(`Edit mode: ${record.id}`, "info");
+        }
+
+        function cancelEditMode() {
+            editingUid = null;
+            resetFormFields();
+            const submitBtn = document.getElementById("btnSubmit");
+            submitBtn.innerHTML = '<i class="fas fa-save"></i> Simpan Data';
+            submitBtn.classList.remove("bg-amber-600", "hover:bg-amber-700");
+            submitBtn.classList.add("bg-red-600", "hover:bg-red-700");
+            document.getElementById("editBadge").classList.add("hidden");
+            document.getElementById("btnCancelEdit").classList.add("hidden");
+        }
+
+        function resetFormFields() {
+            document.getElementById("tanggal").value = new Date().toISOString().slice(0, 10);
+            document.getElementById("idMasalah").value = "";
+            document.getElementById("komputer").value = "";
+            document.getElementById("jenis").value = "";
+            document.getElementById("deskripsi").value = "";
+            document.getElementById("penyebab").value = "";
+            document.getElementById("solusi").value = "";
+            document.getElementById("status").value = "";
+            if (editingUid === null) {
+                // hanya reset jika bukan edit
+            }
+        }
+
+        function deleteRecordByUid(uid) {
+            const record = dataMasalah.find(r => r.uid === uid);
+            if (!record) return;
+            if (confirm(`Hapus masalah "${record.id}" - ${record.jenis} ?`)) {
+                dataMasalah = dataMasalah.filter(r => r.uid !== uid);
+                saveToLocalStorage();
+                updateDashboardAndRender();
+                showToast(`Data ${record.id} dihapus`, "success");
+                if (editingUid === uid) cancelEditMode();
+            }
+        }
+
+        // Filtering + searching logic with event listeners
+        function applyFilters() {
+            currentFilterText = document.getElementById("searchInput").value;
+            currentStatusFilter = document.getElementById("statusFilter").value;
+            renderTable();
+        }
+
+        function resetFilters() {
+            document.getElementById("searchInput").value = "";
+            document.getElementById("statusFilter").value = "all";
+            currentFilterText = "";
+            currentStatusFilter = "all";
+            renderTable();
+            showToast("Filter direset", "info");
+        }
+
+        // Toast modern
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            const bg = type === "success" ? "bg-emerald-600" : (type === "error" ? "bg-red-600" : "bg-blue-600");
+            const icon = type === "success" ? "fa-circle-check" : (type === "error" ? "fa-circle-exclamation" : "fa-info-circle");
+            toast.className = `${bg} text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm font-medium toast-notif`;
+            toast.innerHTML = `<i class="fas ${icon} text-white"></i> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 2800);
+        }
+
+        // event listeners untuk filter
+        document.addEventListener("DOMContentLoaded", () => {
+            loadFromLocalStorage();
+            // set default tanggal hari ini
+            if (!document.getElementById("tanggal").value) {
+                document.getElementById("tanggal").value = new Date().toISOString().slice(0, 10);
+            }
+            updateDashboardAndRender();
+
+            // filter event listeners
+            const searchInput = document.getElementById("searchInput");
+            const statusFilter = document.getElementById("statusFilter");
+            searchInput.addEventListener("input", applyFilters);
+            statusFilter.addEventListener("change", applyFilters);
+        });
+
+        // tambahkan fungsi tambahan untuk reset jika perlu 
+        window.submitData = submitData;
+        window.editRecordByUid = editRecordByUid;
+        window.deleteRecordByUid = deleteRecordByUid;
+        window.cancelEditMode = cancelEditMode;
+        window.resetFormFields = resetFormFields;
+        window.resetFilters = resetFilters;
+    </script>
+</body>
+
+</html>
